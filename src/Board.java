@@ -2,7 +2,7 @@
  * One n-by-n slider-puzzle board. A Board is IMMUTABLE: once it is built,
  * its tiles never change. neighbors() and twin() build NEW boards.
  *
- * Tiles are the numbers 1 .. n*n-1, and 0 stands for the blank square.
+ * Tiles are the numbers 1 ..n*n-1, and 0 stands for the blank square.
  * Goal board (3-by-3):   1 2 3
  *                        4 5 6
  *                        7 8 0

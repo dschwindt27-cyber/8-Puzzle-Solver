@@ -1,5 +1,6 @@
 import edu.princeton.cs.algs4.In;
 import edu.princeton.cs.algs4.MinPQ;
+import edu.princeton.cs.algs4.Stack;
 import edu.princeton.cs.algs4.StdOut;
 
 /**
@@ -16,6 +17,7 @@ public class Solver {
 
     // TODO (Step S2): add a field that remembers the goal SearchNode you found
     //                 (it stays null if the puzzle can't be solved).
+    private SearchNode goalNode;
 
     /** One step of the search: a board, the moves to reach it, and where it came from. */
     private static class SearchNode implements Comparable<SearchNode> {
@@ -27,35 +29,78 @@ public class Solver {
         SearchNode(Board board, int moves, SearchNode previous) {
             // TODO (Step S1): save the three parameters, then calculate and save
             //                 priority = moves + board.manhattan()
+            this.board = board;
+            this.moves = moves;
+            this.previous = previous;
+            this.priority = moves + board.manhattan();
         }
 
         /** Smaller priority comes out of the MinPQ first. */
         @Override
         public int compareTo(SearchNode that) {
-            return 0;   // TODO (Step S1): compare the priority fields (Integer.compare)
+            return Integer.compare(this.priority, that.priority);   // TODO (Step S1): compare the priority fields (Integer.compare)
         }
     }
 
     /** Run A* search on the initial board. */
     public Solver(Board initial) {
         // TODO (Step S2):
+        if (initial == null) {
+            throw new IllegalArgumentException("initial board is null");
+        }
 
+        MinPQ<SearchNode> pq = new MinPQ<SearchNode>();
+        MinPQ<SearchNode> twinPq = new MinPQ<SearchNode>();
+
+        pq.insert(new SearchNode(initial, 0, null));
+        twinPq.insert(new SearchNode(initial.twin(), 0, null));
+
+        while (true) {
+            SearchNode current = pq.delMin();
+            if (current.board.isGoal()) {
+                goalNode = current;
+                break;
+            }
+            for (Board neighbor : current.board.neighbors()) {
+                if (current.previous == null || !neighbor.equals(current.previous.board)) {
+                    pq.insert(new SearchNode(neighbor, current.moves + 1, current));
+                }
+            }
+
+            SearchNode twinCurrent = twinPq.delMin();
+            if (twinCurrent.board.isGoal()) {
+                goalNode = null;
+                break;
+            }
+            for (Board neighbor : twinCurrent.board.neighbors()) {
+                if (twinCurrent.previous == null || !neighbor.equals(twinCurrent.previous.board)) {
+                    twinPq.insert(new SearchNode(neighbor, twinCurrent.moves + 1, twinCurrent));
+                }
+            }
+        }
     }
 
     /** Can the initial board be solved? */
     public boolean isSolvable() {
-        return false;   // TODO (Step S2): did you find a goal node?
+        return goalNode != null;   // TODO (Step S2): did you find a goal node?
     }
 
     /** Fewest moves to solve the initial board, or -1 if it can't be solved. */
     public int moves() {
-        return -1;      // TODO (Step S2): the goal node's moves, or -1
+        return (goalNode == null) ? -1 : goalNode.moves;      // TODO (Step S2): the goal node's moves, or -1
     }
 
     /** The boards from the initial board to the goal, in order, or null if unsolvable. */
     public Iterable<Board> solution() {
         // TODO (Step S3): follow the previous links back from the goal node,
-        return null;
+        if (!isSolvable()) {
+            return null;
+        }
+        Stack<Board> path = new Stack<Board>();
+        for (SearchNode node = goalNode; node != null; node = node.previous) {
+            path.push(node.board);
+        }
+        return path;
     }
 
     /** Test client from the assignment page. Run it with a puzzle file as the argument. */
