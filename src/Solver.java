@@ -28,7 +28,7 @@ public class Solver {
 
         SearchNode(Board board, int moves, SearchNode previous) {
             // TODO (Step S1): save the three parameters, then calculate and save
-            //                 priority = moves + board.manhattan()
+            //                priority = moves + board.manhattan()
             this.board = board;
             this.moves = moves;
             this.previous = previous;
